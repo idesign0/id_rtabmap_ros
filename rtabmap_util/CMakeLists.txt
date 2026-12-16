@@ -130,10 +130,22 @@ ENDIF(octomap_msgs_FOUND)
 # If grid_map is found, add dependency
 IF(grid_map_ros_FOUND)
 MESSAGE(STATUS "WITH grid_map_ros")
-SET(PublicLibraries
-  grid_map_ros::grid_map_ros
-  ${PublicLibraries}
-)
+# grid_map_ros::grid_map_ros exists only in grid_map 2.x; the 1.x releases export through
+# ament_cmake_export_libraries and have no namespaced target, so naming it unconditionally
+# fails the generate step with 'Target "rtabmap_util" links to: grid_map_ros::grid_map_ros
+# ... but the target was not found'. ${grid_map_ros_LIBRARIES} is what those versions provide,
+# and AmentLibraries below already carries the dependency either way.
+IF(TARGET grid_map_ros::grid_map_ros)
+  SET(PublicLibraries
+    grid_map_ros::grid_map_ros
+    ${PublicLibraries}
+  )
+ELSE()
+  SET(PublicLibraries
+    ${grid_map_ros_LIBRARIES}
+    ${PublicLibraries}
+  )
+ENDIF()
 SET(AmentLibraries
   grid_map_ros
   ${AmentLibraries}
